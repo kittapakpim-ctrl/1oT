@@ -2,9 +2,26 @@
 const header = document.querySelector('.site-header');
 const menuToggle = document.querySelector('.menu-toggle');
 const navLinks = document.querySelector('.nav-links');
+const progressBar = document.querySelector('.scroll-progress span');
+const sectionRail = document.querySelectorAll('.rail-dot');
+const heroArt = document.querySelector('.hero-art');
+const trackedSections = ['top', 'about', 'projects', 'future'];
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 window.addEventListener('scroll', () => {
   header.classList.toggle('scrolled', window.scrollY > 20);
+  const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+  progressBar.style.width = `${scrollableHeight ? (window.scrollY / scrollableHeight) * 100 : 0}%`;
+
+  const currentSection = trackedSections.reduce((active, id) => {
+    const section = document.getElementById(id);
+    return section && window.scrollY + window.innerHeight * 0.35 >= section.offsetTop ? id : active;
+  }, 'top');
+  sectionRail.forEach((dot, index) => dot.classList.toggle('active', trackedSections[index] === currentSection));
+
+  if (heroArt && !reduceMotion && window.scrollY < window.innerHeight) {
+    heroArt.style.transform = `translateY(${window.scrollY * 0.08}px)`;
+  }
 }, { passive: true });
 
 menuToggle.addEventListener('click', () => {
